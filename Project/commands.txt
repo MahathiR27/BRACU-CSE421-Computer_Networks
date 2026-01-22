@@ -1,0 +1,213 @@
+Neon_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Neon_R
+no ip domain-lookup
+int g0/0
+ip address 94.87.23.1 255.255.255.0
+no shutdown
+int s0/0/0
+ip address 94.87.24.66 255.255.255.252
+clock rate 64000
+no shutdown
+int s0/0/1
+ip address 94.87.24.69 255.255.255.252
+clock rate 64000
+no shutdown
+int s0/1/0
+ip address 94.87.24.73 255.255.255.252
+clock rate 64000
+no shutdown
+int s0/1/1
+ip address 94.87.24.77 255.255.255.252
+clock rate 64000
+no shutdown
+end
+copy running-config startup-config
+
+Solar_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Solar_R
+no ip domain-lookup
+int g0/0
+ip address 94.87.24.1 255.255.255.192
+no shutdown
+int s0/0/0
+ip address 94.87.24.65 255.255.255.252
+no shutdown
+int s0/0/1
+ip address 94.87.24.81 255.255.255.252
+clock rate 64000
+no shutdown
+end
+copy running-config startup-config
+
+Titan_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Titan_R
+int g0/0
+ip address 94.87.0.1 255.255.240.0
+no shutdown
+int s0/0/0
+ip address 94.87.24.70 255.255.255.252
+no shutdown
+end
+copy running-config startup-config
+
+
+Glacier_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Glacier_R
+int g0/0
+ip address 94.87.20.1 255.255.254.0
+no shutdown
+int s0/0/0
+ip address 94.87.24.74 255.255.255.252
+no shutdown
+end
+copy running-config startup-config
+
+Aurora_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Aurora_R
+int g0/0
+ip address 94.87.22.1 255.255.255.0
+no shutdown
+int s0/0/0
+ip address 94.87.24.78 255.255.255.252
+no shutdown
+int s0/0/1
+ip address 94.87.24.82 255.255.255.252
+no shutdown
+end
+copy running-config startup-config
+
+Storm_R
+
+en
+erase startup-config
+reload
+en
+conf t
+hostname Storm_R
+int g0/0
+ip address 94.87.16.1 255.255.252.0
+no shutdown
+end
+copy running-config startup-config
+
+DHCP Server Relay
+
+Glacier_R
+
+en
+conf t
+interface g0/0
+ip helper-address 94.87.23.5
+end
+copy running-config startup-config
+
+Aurora_R
+
+en
+conf t
+interface g0/0
+ip helper-address 94.87.23.5
+end
+copy running-config startup-config
+
+Static Routing
+
+Solar_R
+
+en
+conf t
+ip route 94.87.23.0 255.255.255.0 94.87.24.66
+ip route 94.87.0.0 255.255.240.0 94.87.24.66
+ip route 94.87.0.0 255.255.240.0 94.87.24.82 5
+end
+copy running-config startup-config
+
+Neon_R
+
+en
+conf t
+ip route 94.87.24.0 255.255.255.192 94.87.24.65
+ip route 94.87.0.0 255.255.240.0 s0/0/1
+end
+copy running-config startup-config
+
+Tital_R
+
+en
+conf t
+ip route 94.87.23.0 255.255.255.0 s0/0/0
+end
+copy running-config startup-config
+
+
+RIPv2
+
+All routers
+
+en
+conf t
+router rip
+version 2
+no auto-summary
+network 94.0.0.0
+passive-interface g0/0
+end
+wr
+
+Recursive
+
+Solar_R
+
+en
+conf t
+ip route 94.87.23.0 255.255.255.0 94.87.24.66
+ip route 94.87.23.0 255.255.255.0 94.87.24.82 5
+end
+wr
+
+Neon_R
+
+en
+conf t
+ip route 94.87.24.0 255.255.255.192 94.87.24.65
+ip route 94.87.0.0 255.255.240.0 s0/0/1
+end
+wr
+
+Titan_R
+
+en
+conf t
+ip route 94.87.23.0 255.255.255.0 s0/0/0
+end
+wr
